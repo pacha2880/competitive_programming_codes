@@ -54,63 +54,6 @@ const int MOD1 = 998244353;
 const double DINF=1e100;
 const double EPS = 1e-9;
 const double PI = acos(-1);
-vector<vector<int>> table;
-vector<int> suffixa(string &s){
-  int n = s.size(), cc, ax;
-  vector<int> sa(n), sa1(n), col(n), col1(n), head(n);
-  fore(i, 0, n) sa[i] = i;
-  auto cmp = [&](int a, int b){ return s[a] < s[b]; };
-  stable_sort(sa.begin(), sa.end(), cmp);
-  head[0] = col[sa[0]] = cc = 0;
-  fore(i, 1, n){
-    if(s[sa[i]] != s[sa[i-1]])
-      cc++, head[cc] = i;
-    col[sa[i]] = cc;
-  }
-  // table.pb(col);
-  for(int k = 1; k < n; k *= 2){
-    fore(i, 0, n){
-      ax = (sa[i] - k + n) % n;
-      sa1[head[col[ax]]++] = ax;
-    }
-    swap(sa, sa1);
-    col1[sa[0]] = head[0] = cc = 0;
-    fore(i, 1, n){
-      if(col[sa[i]] != col[sa[i - 1]] || col[(sa[i] + k) % n] != col[(sa[i - 1] + k) % n])
-        cc++, head[cc] = i;
-      col1[sa[i]] = cc;
-    }
-    swap(col, col1); 
-    // table.pb(col);
-    if(col[sa[n - 1]] == n - 1) break;
-  }
-  return sa;
-}
-pair<int, int> query(int b, int e){
-  int lev = 31 - __builtin_clz(e - b + 1);  
-  return mp(table[lev][b], table[lev][e - (1 << lev) + 1]);  
-}
-bool comp(int b1, int e1, int b2, int e2){ 
-  int siz = min(e1 - b1, e2 - b2);
-  ii le = query(b1, b1 + siz), ri = query(b2, b2 + siz);
-  if(le == ri)
-    return e1 - b1 < e2 - b2;
-  return le < ri;
-}
-vector<int> lcp(string &s, vector<int> &sa){
-  int n = s.size(), k, z = 0;
-  vector<int> sa1(n), lcp(n);
-  fore(i, 0, n) sa1[sa[i]] = i;
-  fore(i, 0, n){
-    k = sa1[i];
-    if(k < n - 1)
-      while(s[i + z] == s[sa[k+1] + z])
-        z++;
-    lcp[k] = z; z = max(z-1, 0ll);
-  }
-  return lcp;
-}
-
 signed main()
 {
 	ios::sync_with_stdio(0); cin.tie(0); cout.tie(0);
@@ -118,10 +61,24 @@ signed main()
 	// freopen("qwe.txt", "w", stdout); 
 	string s;
 	cin>>s;
-	vi su = suffixa(s);
-	int n = sz(s);
-	fore(i, 0, n)
-		cout<<s[(su[0] + i)%n];
+    int n = sz(s);
+    s += s;
+    int i = 0, j = 1, k = 0;
+    while(i < n && j < n && k < n){
+        if(s[i + k] == s[j + k]){
+            k++;
+        }
+        else if(s[i + k] > s[j + k]){
+            i = i + k + 1;
+            k = 0;
+        }
+        else{
+            j = j + k + 1;
+            k = 0;
+        }
+        if(i == j) j++;
+    }
+    cout<<s.substr(min(i, j), n)<<'\n';
 	return 0;
 }
 // Se vuelve más fácil,

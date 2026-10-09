@@ -137,27 +137,24 @@ signed main()
     vi sus(1<<24);
     int n;
     cin>>n;
-    fore(i, 0, n)
+    fore(iiiiiiiiiii, 0, n)
     {
         string s;
         cin>>s;
-        fore(i, 1, 1<<3)
-        {
-            int x = 0;
-            fore(j, 0, 3)
-                if(i & (1<<j))
-                    x |= 1<<(s[j] - 'a');
-            if(__builtin_popcount(i) & 1)
-                sus[x]++;
-            else
-                sus[x]--;
-        }
+        int x = 0;
+        fore(i, 0, 3)
+            x |= 1<<(s[i] - 'a');
+        // cout<<(int)(s[i] - 'a')<<'\n';
+        sus[x]++;
     }
     fore(i, 0, 24) fore(j, 0, 1<<24)
         if((1 << i) & j)
             sus[j] += sus[j ^ (1<<i)];
-    fore(i, 0, 1<<24)
-        res ^= sus[i] * sus[i];
+    fore(i, 0, 1<<24){
+        int comp = (1<<24) - i - 1;
+        int val = n - sus[comp];
+        res ^= val * val;
+    }
 	cout<<res<<'\n';
 	return 0;
 }

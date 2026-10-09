@@ -53,6 +53,7 @@ const int MOD1 = 998244353;
 const double DINF=1e100;
 const double EPS = 1e-9;
 const double PI = acos(-1); 
+int can[tam];
 signed main()
 {
 	ios::sync_with_stdio(0); cin.tie(0); cout.tie(0);
@@ -60,28 +61,15 @@ signed main()
 	// freopen("qwe.txt", "w", stdout); 
 	int n;
     cin>>n;
-    vi pri(tam);
-    fore(i, 2, tam)
-        if(pri[i] == 0)
-            forg(j, i, tam, i)
-                pri[j] = i;
-    while(n--)
+    vi ar(n);
+    fore(i, 1, tam)
+        forg(j, i, tam, i)
+            can[j]++;
+    fore(i, 0, n)
     {
         int x;
-        int res = 1;
         cin>>x;
-        while(x != 1)
-        {
-            int div = pri[x];
-            int can = 1;
-            while(x % div == 0)
-            {
-                can++;
-                x /= div;
-            }
-            res *= can;
-        }
-        cout<<res<<'\n';
+        cout<<can[x]<<'\n';
     }
 	return 0;
 }
