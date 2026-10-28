@@ -55,7 +55,7 @@ const double DINF=1e100;
 const double EPS = 1e-9;
 const double PI = acos(-1);struct point
 {
-	ll x, y, id, pri, val;
+	ll x, y, id, add, tip;
 	point() {}
 	point(ll x, ll y): x(x), y(y) {}
 	point operator -(point p) {return point(x - p.x, y - p.y);}
@@ -72,12 +72,17 @@ const double PI = acos(-1);struct point
 	}
 
 };
-bool cmp(point a, point b){
-    const point origin{0, 0};
-    bool ba = a < origin, bb = b < origin;
-    if (ba != bb) { return ba < bb; }
+bool  cmp ( point &a,  point &b){
+     auto half = [](const point& p) {
+        return p.y > 0 || (p.y == 0 && p.x >= 0) ? 0 : 1;
+    };
+
+    if (half(a) != half(b))
+        return half(a) < half(b);
+
     return (a^b) > 0;
 }
+// int in[4][tam]; 
 signed main()
 {
 	ios::sync_with_stdio(0); cin.tie(0); cout.tie(0);
@@ -85,100 +90,101 @@ signed main()
 	// freopen("qwe.txt", "w", stdout); 
 	int t;
     cin>>t;
-    while(t--){
+    auto rot = [](point &a){
+        swap(a.y, a.x);
+        a.x = -a.x;
+    };
+    fore(ca, 0, t){
         int n;
         cin>>n;
+        // if(ca == 2944 && t == 4980)
+        //     cout<<n<<'\n';
         vector<point> pupi;
-        vi bala(n);
+        int reso = 0;
         fore(i, 0, n){
             point a, b;
             cin>>a.x>>a.y>>b.x>>b.y;
             int c;
             cin>>c;
-            bala[i] = c;
-            if(cmp(b, a))
+            // if(ca == 2944 && t == 4980)
+            //     cout<<a.x<<' '<<a.y<<' '<<b.x<<' '<<b.y<<' '<<c<<'\n';
+            if((b ^ a) == 0) {
+                // cout<<i<<"asdfasdf\n";
+                reso++;
+                continue;
+            }
+            if((b ^ a) > 0)
                 swap(a, b);
-            a.id = b.id = i;
-            a.val = b.val = c;
-            a.pri = 1, b.pri = 0;
-            pupi.pb(a);
-            pupi.pb(b);
+            a.id = i;
+            a.add = c;
+            b.id = i;
+            b.add = -c;
+            fore(j, 0, 4){
+                a.tip = j;
+                b.tip = j;
+                // cout<<a.id<<' '<<b.id<<'\n';
+                pupi.pb(a);
+                pupi.pb(b);
+                rot(a), rot(b);
+            }
         }
         sort(all(pupi), cmp);
-        fore(i, 0, 6 * n)
+        // fore(i, 0, 8 * n)
+        //     cout<<pupi[i].x<<' '<<pupi[i].y<<'\n';
+        int m = sz(pupi);
+        fore(i, 0, m)
             pupi.pb(pupi[i]);
-        vi muerto(n), inicio(n), gut(n);
-        mat dentro(2, vi(n)), fuera(2, vi(n));
-        int todos = n;
-        int muertos = 0;
-        int indice = 0;
-        int susu = 0;
         int res = -1;
-        fore(i, 0, 6 * n) {
-            point rayo = pupi[i];
-            point laser = {-rayo.y, rayo.x};
-            // cout<<rayo.x<<' '<<rayo.y<<'\n';
-            set<int> implicados;
-            // fore(i, 0, n){
-            //     cout<<i<<'\n';
-            //     fore(j, 0, 2)
-            //         cout<<dentro[j][i]<<' '<<fuera[j][i]<<'\n';
-            // }
-            while(indice < 8 * n && indice - i < n && (rayo ^ pupi[indice]) >= 0 && (pupi[indice] ^ laser) >= 0){
-                auto cad = pupi[indice];
-                if(!inicio[cad.id] && cad.pri == 1){
-                    todos--;
-                    inicio[cad.id] = 1;
-                }
-                // cout<<inicio[cad.id]<<' '<<cad.pri<<' '<<cad.id<<'\n';
-                if(inicio[cad.id])
-                    dentro[cad.pri][cad.id]++;
-                implicados.insert(cad.id);
-                indice++;
-            }
-            while(i < 8 * n && (rayo ^ pupi[i]) == 0){
-                auto cad = pupi[i];
-                if(inicio[cad.id])
-                    fuera[cad.pri][cad.id]++;
-                implicados.insert(cad.id);
-                i++;
-            }
-            // cout<<todos<<'\n'<<'#'<<'\n';
-            // for(int x : implicados)
-            //     cout<<x<<": "<<dentro[1][x]<<' '<<fuera[1][x]<<' '<<dentro[0][x]<<' '<<fuera[0][x]<<'\n';
-            // cout<<'\n';
-            i--;
-            if(todos == 0){
-                for(int id : implicados){
-                    if(dentro[1][id] > fuera[1][id] && dentro[0][id] == fuera[0][id] ||
-                        dentro[1][id] == fuera[1][id] && dentro[0][id] > fuera[0][id]){
-                        if(!gut[id]){
-                            gut[id] = 1;
-                            susu += bala[id];
-                        }
-                    }
-                    else if(gut[id]){
-                        gut[id] = 0;
-                        susu -= bala[id];
-                    }
-                    if(dentro[1][id] == fuera[1][id] && dentro[0][id] == fuera[0][id]
-                        && dentro[1][id] > dentro[0][id]){
-                        if(!muerto[id]){
-                            muerto[id] = 1;
-                            muertos++;
-                        }
-                    }
-                    else if(muerto[id]){
-                        muerto[id] = 0;
-                        muertos--;
-                    }
-
-                }
-                // cout<<'#'<<muertos<<'\n';
-                if(muertos == 0)
-                    res = max(res, susu);
-            }
+        int iniciados = 4 * (n - reso);
+        int cona = 0, conb = 0;
+        vi esta(n);
+        // cout<<sz(pupi)<<'\n';
+        vi ini(n);
+        mat in(4, vi(n));
+        int bloco = 0;
+        if(pupi.empty()){
+            cout<<"0\n";
+            continue;
         }
+        fore(i, 0, sz(pupi)) {
+            auto &cat = pupi[i];
+            // cout<<cat.id<<'\n';
+            if(cat.add > 0 && !in[cat.tip][cat.id])
+                in[cat.tip][cat.id] = 1, iniciados--;
+            if((cat.tip & 1)){
+                if (cat.add > 0){
+                    conb += cat.add, ini[cat.id]++;
+                    if(ini[cat.id] == 2)
+                        bloco++;
+                }
+                else if(in[cat.tip][cat.id]){
+                    conb += cat.add, ini[cat.id]--;
+                    if(ini[cat.id] == 1)
+                        bloco--;
+                }
+            }
+            
+            if(!(cat.tip & 1)){
+                if (cat.add > 0){
+                    cona += cat.add, ini[cat.id]++;
+                    if(ini[cat.id] == 2)
+                        bloco++;
+                }
+                else if(in[cat.tip][cat.id]){
+                    cona += cat.add, ini[cat.id]--;
+                    if(ini[cat.id] == 1)
+                        bloco--;
+                }
+            }
+            // cout<<ini[cat.id]<<'\n';
+            // cout<<iniciados<<'\n'<<cona<<' '<<conb<<' '<<bloco<<'\n';
+            // cout<<cat.x<<' '<<cat.y<<' '<<cat.tip<<' '<<cat.add<<' '<<cat.id<<'\n';
+            if(i < sz(pupi) && (cat ^ pupi[i + 1]) == 0)
+            continue;
+            if(iniciados == 0 && bloco == 0)
+                res = max(res, cona + conb);
+        }
+        // if(t != 4980)
         cout<<res<<'\n';
     }
 	return 0;
