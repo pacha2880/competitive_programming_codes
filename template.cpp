@@ -62,13 +62,8 @@ signed main()
 	
 	return 0;
 }
-// Se vuelve más fácil,
-// cada día es un poco más fácil, pero tienes que hacerlo cada día,
-// es la parte difícil, pero se vuelve más fácil.
-// Crecer duele.
-// La única manera de pasar esa barrera es pasandola.
-// No sirve de nada hacer sacrificios si no tienes disciplina.
-// Cae 7 veces, levántate 8.
-// LA DISCIPLINA es el puente entre tus metas y tus logros.
-// Las indisciplinadas son mi debilidad
-// Take a sad song and make it better
+// The end suggests the means.
+// Your five best friends are What, Why, Where, When and How.
+// You ask What, you ask Why, you ask Where, When, and How - and ask nobody else when you need advice.
+// Do not believe anything but doubt only what is worth doubting.
+// Look around when you have got your first mushroom or made your first discovery; they grow in clusters.
